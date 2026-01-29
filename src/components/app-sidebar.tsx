@@ -45,6 +45,21 @@ const items = [
     icon: Users,
   },
   {
+    title: "Plans",
+    url: "/dashboard/subscriptions/plans",
+    icon: CreditCard,
+  },
+  {
+    title: "Subscriptions",
+    url: "/dashboard/subscriptions/list",
+    icon: Crown,
+  },
+  {
+    title: "Transactions",
+    url: "/dashboard/subscriptions/transactions",
+    icon: BarChart3,
+  },
+  {
     title: "Amols",
     url: "/dashboard/amols",
     icon: FileText,

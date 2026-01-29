@@ -205,7 +205,7 @@ export function DuasForm({ surahs }: DuasFormProps) {
                             <div className="flex flex-col gap-2">
                                 <Input placeholder="https://..." {...field} />
                                 {field.value && (
-                                    <audio controls className="w-full mt-2">
+                                    <audio controls className="w-full mt-2" key={field.value}>
                                         <source src={field.value} type="audio/mpeg" />
                                         Your browser does not support the audio element.
                                     </audio>

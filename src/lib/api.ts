@@ -1,6 +1,6 @@
 import Cookies from "js-cookie"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://72.60.125.207/api/v1/'
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3000/api/v1/'
 
 type RequestMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'
 
@@ -88,6 +88,35 @@ export const amolService = {
 
     delete: (id: string) =>
         apiService.delete<any>(`admin/amols/${id}`),
+}
+
+export const subscriptionService = {
+    // Plans
+    getPlans: () => 
+        apiService.get<any>('subscriptions/plans'),
+    
+    getAdminPlans: () =>
+        apiService.get<any>('subscriptions/admin/plans'),
+
+    getPlanById: (planId: string) =>
+        apiService.get<any>(`subscriptions/admin/plans/${planId}`),
+
+    createPlan: (data: any) =>
+        apiService.post<any>('subscriptions/admin/plans', data),
+
+    updatePlan: (planId: string, data: any) =>
+        apiService.put<any>(`subscriptions/admin/plans/${planId}`, data),
+
+    deletePlan: (planId: string) =>
+        apiService.delete<any>(`subscriptions/admin/plans/${planId}`),
+
+    // Subscriptions
+    getAllSubscriptions: (page: number = 1, limit: number = 20) =>
+        apiService.get<any>('subscriptions/admin/list', { page, limit }),
+
+    // Transactions
+    getAllTransactions: (page: number = 1, limit: number = 20, status?: string) =>
+        apiService.get<any>('subscriptions/admin/transactions', { page, limit, status }),
 }
 
 export const categoryService = {

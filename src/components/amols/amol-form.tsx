@@ -174,34 +174,35 @@ export function AmolForm({ initialData, onSubmit, isLoading }: AmolFormProps) {
   const handleSubmit = async (values: AmolFormValues) => {
     const formData = new FormData()
     
-    // Append all text fields
-    Object.entries(values).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
-        if (key === 'duas' && Array.isArray(value)) {
-            // Add orderIndex to each dua before stringifying
-            const duasWithOrder = value.map((dua: any, index: number) => ({
-                orderIndex: index,
-                label: dua.label,
-                text: dua.text,
-                translation: dua.translation,
-                reference: dua.reference,
-                surahNumber: dua.surahNumber,
-                ayahNumber: dua.ayahNumber,
-                audioUrl: dua.audioUrl // Include audioUrl as per schema, though user asked for specific fields, schema supports it.
-            }))
-            formData.append(key, JSON.stringify(duasWithOrder))
-        } else {
-            formData.append(key, String(value))
-        }
-      }
-    })
+    // Add basic fields
+    formData.append("title", values.title)
+    if (values.description) formData.append("description", values.description)
+    formData.append("categoryId", values.categoryId)
+    if (values.subCategoryId) formData.append("subCategoryId", values.subCategoryId)
+    formData.append("amolType", values.amolType)
+    formData.append("targetCount", String(values.targetCount))
+    formData.append("targetUnit", values.targetUnit)
+    formData.append("rewardPoints", String(values.rewardPoints))
+    formData.append("isActive", String(values.isActive))
+    formData.append("canGroup", String(values.canGroup))
+    formData.append("completionType", values.completionType)
 
-    // Append image if selected
+    // Handle image file
     if (imageFile) {
       formData.append("image", imageFile)
     }
 
-    await onSubmit(formData)
+    // Handle duas for 'duas' type
+    if (values.amolType === 'duas' && values.duas && values.duas.length > 0) {
+      // Add orderIndex and stringify
+      const formattedDuas = values.duas.map((dua, index) => ({
+        ...dua,
+        orderIndex: index
+      }))
+      
+      formData.append("duas", JSON.stringify(formattedDuas))
+    }
+    await onSubmit(formData) 
   }
 
   return (

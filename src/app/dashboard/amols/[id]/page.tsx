@@ -177,8 +177,8 @@ export default function AmolDetailsPage({ params }: { params: Promise<{ id: stri
                           <Badge variant="outline">#{dua.orderIndex + 1}</Badge>
                         </div>
                         <div className="space-y-2">
-                          <p className="text-right font-arabic text-xl leading-relaxed dir-rtl">{dua.text}</p>
-                          <p className="text-sm text-muted-foreground italic">{dua.translation}</p>
+                          <p className="text-right font-arabic text-xl leading-relaxed dir-rtl" dangerouslySetInnerHTML={{ __html: dua.text || ".." }}></p>
+                          <p className="text-sm text-muted-foreground italic" dangerouslySetInnerHTML={{ __html: dua.translation || ".." }}></p>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
                             <span className="font-medium">Reference:</span> {dua.reference}
                             {dua.surahNumber && dua.ayahNumber && (
