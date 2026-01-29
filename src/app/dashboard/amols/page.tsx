@@ -33,12 +33,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export default function AmolsPage() {
   const router = useRouter()
   const [amols, setAmols] = useState<Amol[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [page, setPage] = useState(1)
+  const [amolToDelete, setAmolToDelete] = useState<Amol | null>(null)
   const limit = 20
 
   const fetchAmols = async () => {
@@ -62,6 +74,21 @@ export default function AmolsPage() {
   useEffect(() => {
     fetchAmols()
   }, [page])
+
+  const handleDelete = async (id: string) => {
+    try {
+        const result = await amolService.delete(id)
+        if (result.success) {
+            toast.success("Amol deleted successfully")
+            fetchAmols()
+        } else {
+            toast.error(result.message || "Failed to delete amol")
+        }
+    } catch (error: any) {
+        console.error("Error deleting amol:", error)
+        toast.error(error.message || "An error occurred while deleting amol")
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -173,7 +200,10 @@ export default function AmolsPage() {
                                 <Edit className="mr-2 h-4 w-4" /> Edit
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem className="text-red-600">
+                              <DropdownMenuItem 
+                                className="text-red-600 cursor-pointer"
+                                onSelect={() => setAmolToDelete(amol)}
+                              >
                                 <Trash2 className="mr-2 h-4 w-4" /> Delete
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -207,6 +237,32 @@ export default function AmolsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!amolToDelete} onOpenChange={(open) => !open && setAmolToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the amol
+              "{amolToDelete?.title}".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (amolToDelete) {
+                  handleDelete(amolToDelete.id)
+                  setAmolToDelete(null)
+                }
+              }}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

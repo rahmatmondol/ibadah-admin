@@ -113,7 +113,6 @@ export default function SubCategoriesPage() {
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>Parent Category</TableHead>
-                  <TableHead>Description</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -132,9 +131,6 @@ export default function SubCategoriesPage() {
                         </TableCell>
                          <TableCell>
                            {sub.category?.name || sub.categoryId}
-                        </TableCell>
-                        <TableCell>
-                           {sub.description || "-"}
                         </TableCell>
                         <TableCell className="text-right">
                           <DropdownMenu>
