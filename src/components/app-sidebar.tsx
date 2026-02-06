@@ -14,7 +14,8 @@ import {
   FileText,
   CreditCard,
   BarChart3,
-  Video
+  Video,
+  BookOpen
 } from "lucide-react"
 
 import {
@@ -82,6 +83,11 @@ const items = [
     title: "YWTL",
     url: "/dashboard/ywtl",
     icon: Video,
+  },
+  {
+    title: "LMS",
+    url: "/dashboard/lms",
+    icon: BookOpen,
   },
 ]
 

@@ -60,8 +60,8 @@ async function fetchWithAuth<T>(endpoint: string, options: ApiRequestOptions = {
 }
 
 export const apiService = {
-    get: <T>(endpoint: string, params?: Record<string, string | number>) => 
-        fetchWithAuth<T>(endpoint, { method: 'GET', params }),
+    get: <T>(endpoint: string, params?: Record<string, string | number | undefined>) => 
+        fetchWithAuth<T>(endpoint, { method: 'GET', params: params as any }),
     
     post: <T>(endpoint: string, body: any) => 
         fetchWithAuth<T>(endpoint, { method: 'POST', body }),
@@ -87,7 +87,42 @@ export const amolService = {
         apiService.put<any>(`admin/amols/${id}`, data),
 
     delete: (id: string) =>
-        apiService.delete<any>(`admin/amols/${id}`),
+        apiService.delete<any>(`admin/ywtl/${id}`),
+}
+
+export const lmsService = {
+    // Lessons
+    getLessons: (page: number = 1, limit: number = 20, search?: string) => 
+        apiService.get<any>('lms/lessons', { page, limit, search }),
+    
+    getLessonById: (id: string) =>
+        apiService.get<any>(`lms/lessons/${id}`),
+
+    createLesson: (data: any) =>
+        apiService.post<any>('lms/lessons', data),
+    
+    updateLesson: (id: string, data: any) =>
+        apiService.put<any>(`lms/lessons/${id}`, data),
+
+    deleteLesson: (id: string) =>
+        apiService.delete<any>(`lms/lessons/${id}`),
+
+    // Tests
+    createTest: (lessonId: string, data: any) =>
+        apiService.post<any>(`lms/lessons/${lessonId}/tests`, data),
+    
+    deleteTest: (testId: string) =>
+        apiService.delete<any>(`lms/tests/${testId}`),
+
+    // Admin Activity & Tasks
+    getAdminActivity: () =>
+        apiService.get<any>('lms/admin/activity'),
+
+    getLessonEnrollments: (lessonId: string) =>
+        apiService.get<any>(`lms/lessons/${lessonId}/enrollments`),
+
+    assignTask: (data: any) =>
+        apiService.post<any>('lms/admin/tasks', data),
 }
 
 export const subscriptionService = {
@@ -171,6 +206,9 @@ export const quranService = {
 
     updateSurahMetadata: (number: number, data: any) =>
         apiService.put<any>(`admin/quran/surah/${number}/metadata`, data),
+
+    importJuz: (number: number) =>
+        apiService.post<any>(`admin/quran/import/editions/quran-uthmani/juz/${number}`, {}),
 }
 
 export const authService = {

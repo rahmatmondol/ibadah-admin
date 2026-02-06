@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -17,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Loader2 } from "lucide-react"
+import { Loader2, DownloadCloud } from "lucide-react"
 import { quranService } from "@/lib/api"
 import { Juz, Surah } from "@/types/quran"
 import { toast } from "sonner"
@@ -27,6 +28,24 @@ export default function QuranPage() {
   const [surahs, setSurahs] = useState<Surah[]>([])
   const [isLoadingJuzs, setIsLoadingJuzs] = useState(true)
   const [isLoadingSurahs, setIsLoadingSurahs] = useState(true)
+  const [importingJuzId, setImportingJuzId] = useState<number | null>(null)
+
+  // Generate all 30 Juzs list
+  const allJuzs = Array.from({ length: 30 }, (_, i) => {
+      const juzNumber = i + 1
+      const existingJuz = juzs.find(j => j.number === juzNumber)
+      return {
+          number: juzNumber,
+          name: existingJuz?.name || `Juz ${juzNumber}`,
+          id: existingJuz?.id,
+          surahCount: existingJuz?.surahCount || 0,
+          startSurahNumber: existingJuz?.startSurahNumber || 0,
+          startAyahNumber: existingJuz?.startAyahNumber || 0,
+          endSurahNumber: existingJuz?.endSurahNumber || 0,
+          endAyahNumber: existingJuz?.endAyahNumber || 0,
+          isImported: !!existingJuz
+      }
+  })
 
   useEffect(() => {
     const fetchJuzs = async () => {
@@ -61,6 +80,23 @@ export default function QuranPage() {
     }
     fetchSurahs()
   }, [])
+
+  const handleImportJuz = async (juzNumber: number) => {
+    setImportingJuzId(juzNumber)
+    try {
+        const result = await quranService.importJuz(juzNumber)
+        if (result.success) {
+            toast.success(`Juz ${juzNumber} imported successfully`)
+        } else {
+            toast.error(result.message || `Failed to import Juz ${juzNumber}`)
+        }
+    } catch (error: any) {
+        console.error("Error importing juz:", error)
+        toast.error(`Error importing Juz ${juzNumber}`)
+    } finally {
+        setImportingJuzId(null)
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -97,17 +133,39 @@ export default function QuranPage() {
                     <TableRow>
                       <TableHead>Number</TableHead>
                       <TableHead>Name</TableHead>
-                      <TableHead>Start</TableHead>
-                      <TableHead>End</TableHead>
+                      <TableHead>Surah Count</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {juzs.map((juz) => (
-                      <TableRow key={juz.id}>
-                        <TableCell className="font-medium">{juz.number}</TableCell>
+                    {allJuzs.map((juz) => (
+                      <TableRow key={juz.number}>
+                        <TableCell>{juz.number}</TableCell>
                         <TableCell>{juz.name}</TableCell>
-                        <TableCell>Surah {juz.startSurahNumber}, Ayah {juz.startAyahNumber}</TableCell>
-                        <TableCell>Surah {juz.endSurahNumber}, Ayah {juz.endAyahNumber}</TableCell>
+                        <TableCell>{juz.surahCount || '-'}</TableCell>
+                        <TableCell className="text-right">
+                          {juz.isImported ? (
+                            <div className="flex items-center justify-end text-green-600 gap-2">
+                                <span className="text-sm font-medium">Imported</span>
+                            </div>
+                          ) : (
+                            <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => handleImportJuz(juz.number)}
+                                disabled={importingJuzId === juz.number}
+                            >
+                                {importingJuzId === juz.number ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                <>
+                                    <DownloadCloud className="h-4 w-4 mr-2" />
+                                    Import
+                                </>
+                                )}
+                            </Button>
+                          )}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

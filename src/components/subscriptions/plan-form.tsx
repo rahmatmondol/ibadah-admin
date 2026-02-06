@@ -37,7 +37,7 @@ const planFormSchema = z.object({
   features: z.array(z.object({
     value: z.string().min(1, "Feature cannot be empty")
   })).min(1, "At least one feature is required"),
-  isActive: z.boolean().default(true),
+  isActive: z.boolean(),
 })
 
 type PlanFormValues = z.infer<typeof planFormSchema>
@@ -50,14 +50,18 @@ interface PlanFormProps {
 
 export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
   const form = useForm<PlanFormValues>({
-    resolver: zodResolver(planFormSchema),
+    resolver: zodResolver(planFormSchema) as any,
     defaultValues: {
       planId: initialData?.planId || "",
       name: initialData?.name || "",
       description: initialData?.description || "",
       price: initialData?.price || 0,
-      period: initialData?.period || "month",
-      features: initialData?.features?.map(f => ({ value: f })) || [{ value: "" }],
+      period: (initialData?.period as "month" | "year" | "one_time") || "month",
+      features: Array.isArray(initialData?.features) 
+        ? initialData.features.map(f => ({ value: f })) 
+        : typeof initialData?.features === 'string'
+          ? JSON.parse(initialData.features).map((f: string) => ({ value: f }))
+          : [{ value: "" }],
       isActive: initialData?.isActive ?? true,
     },
   })
