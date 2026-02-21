@@ -48,6 +48,7 @@ export interface Transaction {
   currency: string;
   status: 'completed' | 'pending' | 'failed' | 'refunded';
   paymentMethod: string;
+  metadata?: string;
   createdAt: string;
 }
 

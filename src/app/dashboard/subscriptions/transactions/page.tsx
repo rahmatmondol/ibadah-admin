@@ -110,9 +110,11 @@ export default function TransactionsPage() {
                 ) : (
                   transactions.map((tx) => (
                     <TableRow key={tx._id || tx.transactionId}>
-                      <TableCell className="font-mono text-xs">{tx.transactionId}</TableCell>
+                      <TableCell className="font-mono text-xs">
+                        {JSON.parse(tx.metadata || "{}").paymentToken || "-"}
+                      </TableCell>
                       <TableCell>
-                        <div className="font-medium">{tx.user?.name || tx.userId}</div>
+                        <div className="font-medium">{tx.user?.email || tx.userId}</div>
                       </TableCell>
                       <TableCell>${tx.amount}</TableCell>
                       <TableCell>
