@@ -12,7 +12,6 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Editor } from "@/components/ui/editor"
 import {
   Select,
   SelectContent,
@@ -70,10 +69,6 @@ export function DuasForm({ surahs }: DuasFormProps) {
       const ayah = ayahs.find((a: any) => a.numberInSurah === ayahNumber)
       
       if (ayah) {
-          form.setValue(`duas.${index}.text`, ayah.text)
-          const translation = ayah.translations?.en || ""
-          form.setValue(`duas.${index}.translation`, translation)
-          
           const surahNumber = form.getValues(`duas.${index}.surahNumber`)
           const surah = surahs.find(s => s.number === surahNumber)
           const surahName = surah ? surah.englishName : `Surah ${surahNumber}`
@@ -93,7 +88,7 @@ export function DuasForm({ surahs }: DuasFormProps) {
           type="button" 
           variant="outline" 
           size="sm" 
-          onClick={() => append({ label: "", text: "", translation: "", reference: "" })}
+          onClick={() => append({ label: "", reference: "" })}
         >
           <Plus className="mr-2 h-4 w-4" /> Add Dua
         </Button>
@@ -203,7 +198,6 @@ export function DuasForm({ surahs }: DuasFormProps) {
                         <FormLabel>Audio URL</FormLabel>
                         <FormControl>
                             <div className="flex flex-col gap-2">
-                                <Input placeholder="https://..." {...field} />
                                 {field.value && (
                                     <audio controls className="w-full mt-2" key={field.value}>
                                         <source src={field.value} type="audio/mpeg" />
@@ -217,41 +211,6 @@ export function DuasForm({ surahs }: DuasFormProps) {
                 )}
             />
 
-            <FormField
-              control={form.control}
-              name={`duas.${index}.text`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Arabic Text</FormLabel>
-                  <FormControl>
-                    <Editor 
-                      value={field.value || ""} 
-                      onChange={field.onChange}
-                      placeholder="Arabic text..."
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name={`duas.${index}.translation`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Translation</FormLabel>
-                  <FormControl>
-                    <Editor 
-                      value={field.value || ""} 
-                      onChange={field.onChange}
-                      placeholder="Translation..."
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </div>
         ))}
         {fields.length === 0 && (

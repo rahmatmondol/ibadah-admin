@@ -71,6 +71,25 @@ export const apiService = {
         
     delete: <T>(endpoint: string) => 
         fetchWithAuth<T>(endpoint, { method: 'DELETE' }),
+
+    download: async (endpoint: string, filename: string) => {
+        const token = Cookies.get("accessToken")
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            headers: {
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            }
+        })
+        if (!response.ok) throw new Error('Download failed')
+        const blob = await response.blob()
+        const url = window.URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = filename
+        document.body.appendChild(a)
+        a.click()
+        window.URL.revokeObjectURL(url)
+        document.body.removeChild(a)
+    }
 }
 
 export const amolService = {
@@ -87,7 +106,22 @@ export const amolService = {
         apiService.put<any>(`admin/amols/${id}`, data),
 
     delete: (id: string) =>
-        apiService.delete<any>(`admin/ywtl/${id}`),
+        apiService.delete<any>(`admin/amols/${id}`),
+
+    bulkImport: (formData: FormData) =>
+        apiService.post<any>('admin/amols/bulk-import', formData),
+
+    bulkValidate: (formData: FormData) =>
+        apiService.post<any>('admin/amols/bulk-import/validate', formData),
+
+    bulkConfirm: (items: any[]) =>
+        apiService.post<any>('admin/amols/bulk-import/confirm', { items }),
+
+    exportAll: () =>
+        apiService.download('admin/amols/export', `amols_export_${new Date().toISOString().split('T')[0]}.csv`),
+
+    downloadExample: () =>
+        apiService.download('admin/amols/example-csv', 'amol_import_example.csv'),
 }
 
 export const lmsService = {
@@ -107,9 +141,30 @@ export const lmsService = {
     deleteLesson: (id: string) =>
         apiService.delete<any>(`lms/lessons/${id}`),
 
+    bulkImport: (formData: FormData) =>
+        apiService.post<any>('lms/lessons/bulk-import', formData),
+
+    bulkValidate: (formData: FormData) =>
+        apiService.post<any>('lms/lessons/bulk-import/validate', formData),
+
+    bulkConfirm: (items: any[]) =>
+        apiService.post<any>('lms/lessons/bulk-import/confirm', { items }),
+
+    exportAll: () =>
+        apiService.download('lms/lessons/export', `lms_lessons_export_${new Date().toISOString().split('T')[0]}.csv`),
+
+    downloadExample: () =>
+        apiService.download('lms/lessons/example-csv', 'lms_lessons_import_example.csv'),
+
     // Tests
     createTest: (lessonId: string, data: any) =>
         apiService.post<any>(`lms/lessons/${lessonId}/tests`, data),
+
+    getTestById: (testId: string) =>
+        apiService.get<any>(`lms/tests/${testId}`),
+
+    updateTest: (testId: string, data: any) =>
+        apiService.put<any>(`lms/tests/${testId}`, data),
     
     deleteTest: (testId: string) =>
         apiService.delete<any>(`lms/tests/${testId}`),

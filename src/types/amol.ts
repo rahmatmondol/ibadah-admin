@@ -98,6 +98,12 @@ export interface AmolResponse {
     message: string;
     data: {
         amols: Amol[];
+        pagination: {
+            total: number;
+            page: number;
+            limit: number;
+            pages: number;
+        };
     };
 }
 

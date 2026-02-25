@@ -37,7 +37,14 @@ function CreateTestContent() {
   const onSubmit = async (data: any) => {
     setIsLoading(true)
     try {
-      const result = await lmsService.createTest(lessonId, data)
+      const payload = {
+        ...data,
+        questions: data.questions.map((question: { correctAnswer: number }) => ({
+          ...question,
+          correctAnswer: Number(question.correctAnswer) - 1
+        }))
+      }
+      const result = await lmsService.createTest(lessonId, payload)
       if (result.success) {
         toast.success("Test created successfully")
         router.push(`/dashboard/lms/${lessonId}`)

@@ -205,7 +205,7 @@ export default function LessonDetailsPage({ params }: { params: Promise<{ id: st
                               <p className="text-sm text-muted-foreground">Passing Score: {test.passingScore}%</p>
                             </div>
                             <div className="flex gap-2">
-                              <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => router.push(`/dashboard/lms/tests/${test.id}/edit`)}>
                                 <Edit className="h-4 w-4" />
                               </Button>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDeleteTest(test.id)}>

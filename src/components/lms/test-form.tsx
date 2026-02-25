@@ -31,7 +31,7 @@ const testFormSchema = z.object({
   questions: z.array(z.object({
     question: z.string().min(1, { message: "Question is required." }),
     options: z.array(z.string().min(1, { message: "Option cannot be empty." })).min(2, { message: "At least 2 options are required." }),
-    correctAnswer: z.coerce.number().min(0),
+    correctAnswer: z.coerce.number().min(1),
   })).min(1, { message: "At least one question is required." }),
 })
 
@@ -53,7 +53,7 @@ export function TestForm({ onSubmit, isLoading, initialData }: TestFormProps) {
         {
           question: "",
           options: ["", "", "", ""],
-          correctAnswer: 0,
+          correctAnswer: 1,
         }
       ],
     },
@@ -107,7 +107,7 @@ export function TestForm({ onSubmit, isLoading, initialData }: TestFormProps) {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => append({ question: "", options: ["", "", "", ""], correctAnswer: 0 })}
+              onClick={() => append({ question: "", options: ["", "", "", ""], correctAnswer: 1 })}
             >
               <Plus className="mr-2 h-4 w-4" /> Add Question
             </Button>
@@ -153,8 +153,8 @@ export function TestForm({ onSubmit, isLoading, initialData }: TestFormProps) {
                         <input
                           type="radio"
                           name={`questions.${index}.correctAnswer`}
-                          checked={form.watch(`questions.${index}.correctAnswer`) === optIndex}
-                          onChange={() => form.setValue(`questions.${index}.correctAnswer`, optIndex)}
+                          checked={form.watch(`questions.${index}.correctAnswer`) === optIndex + 1}
+                          onChange={() => form.setValue(`questions.${index}.correctAnswer`, optIndex + 1)}
                           className="h-4 w-4 text-primary focus:ring-primary border-gray-300"
                         />
                       </div>
@@ -167,14 +167,14 @@ export function TestForm({ onSubmit, isLoading, initialData }: TestFormProps) {
                               <Input 
                                 placeholder={`Option ${String.fromCharCode(65 + optIndex)}`} 
                                 {...field} 
-                                className={form.watch(`questions.${index}.correctAnswer`) === optIndex ? "border-green-500 ring-green-500" : ""}
+                                className={form.watch(`questions.${index}.correctAnswer`) === optIndex + 1 ? "border-green-500 ring-green-500" : ""}
                               />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                      {form.watch(`questions.${index}.correctAnswer`) === optIndex && (
+                      {form.watch(`questions.${index}.correctAnswer`) === optIndex + 1 && (
                         <CheckCircle2 className="h-5 w-5 text-green-500" />
                       )}
                     </div>

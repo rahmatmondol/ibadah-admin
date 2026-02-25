@@ -36,8 +36,6 @@ import { getCleanImageUrl } from "@/lib/utils"
 
 const duaSchema = z.object({
   label: z.string().min(1, "Label is required"),
-  text: z.string().min(1, "Arabic text is required"),
-  translation: z.string().min(1, "Translation is required"),
   reference: z.string().min(1, "Reference is required"),
   surahNumber: z.coerce.number().optional(),
   ayahNumber: z.coerce.number().optional(),

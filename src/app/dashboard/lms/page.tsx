@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { ChangeEvent, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
@@ -29,7 +29,10 @@ import {
   Trash2, 
   Eye, 
   ClipboardList,
-  Users
+  Users,
+  Upload,
+  Download,
+  FileSpreadsheet
 } from "lucide-react"
 import { lmsService } from "@/lib/api"
 import { Lesson, LessonsResponse } from "@/types/lms"
@@ -59,6 +62,12 @@ export default function LmsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [page, setPage] = useState(1)
   const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null)
+  const [isValidating, setIsValidating] = useState(false)
+  const [isConfirming, setIsConfirming] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
+  const [validationResult, setValidationResult] = useState<{ valid: any[]; invalid: { row: any; errors: string[] }[] } | null>(null)
+  const [isValidationOpen, setIsValidationOpen] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const limit = 20
 
   const fetchLessons = async () => {
@@ -97,6 +106,82 @@ export default function LmsPage() {
     }
   }
 
+  const handleImportClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click()
+    }
+  }
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) {
+      return
+    }
+
+    const formData = new FormData()
+    formData.append("file", file)
+
+    setIsValidating(true)
+    try {
+      const result = await lmsService.bulkValidate(formData)
+      if (result.success) {
+        setValidationResult(result.data)
+        setIsValidationOpen(true)
+      } else {
+        toast.error(result.message || "Failed to validate lessons")
+      }
+    } catch (error: any) {
+      console.error("Error validating lessons:", error)
+      toast.error(error.message || "An error occurred during validation")
+    } finally {
+      setIsValidating(false)
+      if (fileInputRef.current) fileInputRef.current.value = ""
+    }
+  }
+
+  const handleConfirmImport = async () => {
+    if (!validationResult) return
+    setIsConfirming(true)
+    try {
+      const result = await lmsService.bulkConfirm(validationResult.valid)
+      if (result.success) {
+        toast.success("Bulk import completed successfully")
+        setIsValidationOpen(false)
+        setValidationResult(null)
+        fetchLessons()
+      } else {
+        toast.error(result.message || "Failed to import lessons")
+      }
+    } catch (error: any) {
+      console.error("Error confirming import:", error)
+      toast.error(error.message || "An error occurred during import")
+    } finally {
+      setIsConfirming(false)
+    }
+  }
+
+  const handleExport = async () => {
+    setIsExporting(true)
+    try {
+      await lmsService.exportAll()
+      toast.success("Export started")
+    } catch (error: any) {
+      console.error("Error exporting lessons:", error)
+      toast.error("Failed to export lessons")
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
+  const handleDownloadExample = async () => {
+    try {
+      await lmsService.downloadExample()
+    } catch (error: any) {
+      console.error("Error downloading example:", error)
+      toast.error("Failed to download example CSV")
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -106,10 +191,36 @@ export default function LmsPage() {
             Manage lessons, tests, and user learning tasks.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => router.push("/dashboard/lms/tasks")}>
-            <ClipboardList className="mr-2 h-4 w-4" /> Assign Task
+        <div className="flex items-center gap-2">
+          <input
+            type="file"
+            ref={fileInputRef}
+            className="hidden"
+            accept=".csv"
+            onChange={handleFileChange}
+          />
+          <Button variant="outline" onClick={handleDownloadExample}>
+            <FileSpreadsheet className="mr-2 h-4 w-4" /> Example CSV
           </Button>
+          <Button variant="outline" onClick={handleExport} disabled={isExporting}>
+            {isExporting ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 h-4 w-4" />
+            )}
+            Export CSV
+          </Button>
+          <Button variant="outline" onClick={handleImportClick} disabled={isValidating}>
+            {isValidating ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="mr-2 h-4 w-4" />
+            )}
+            Validate CSV
+          </Button>
+          {/* <Button variant="outline" onClick={() => router.push("/dashboard/lms/tasks")}>
+            <ClipboardList className="mr-2 h-4 w-4" /> Assign Task
+          </Button> */}
           <Button onClick={() => router.push("/dashboard/lms/create")}>
             <Plus className="mr-2 h-4 w-4" /> Add Lesson
           </Button>
@@ -226,6 +337,56 @@ export default function LmsPage() {
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog open={isValidationOpen} onOpenChange={setIsValidationOpen}>
+        <AlertDialogContent className="max-w-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>CSV Validation Results</AlertDialogTitle>
+            <AlertDialogDescription>
+              {validationResult ? `${validationResult.valid.length} valid, ${validationResult.invalid.length} invalid` : "No validation results"}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="grid gap-4">
+            <div className="grid gap-2">
+              <div className="font-medium">Valid Lessons</div>
+              <div className="max-h-40 overflow-auto rounded-md border p-3 text-sm">
+                {validationResult?.valid?.length ? (
+                  validationResult.valid.map((item, index) => (
+                    <div key={`valid-${index}`} className="flex items-center justify-between">
+                      <span>{item.title || `Row ${index + 1}`}</span>
+                      <span className="text-muted-foreground">{item.order ?? ""}</span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-muted-foreground">No valid lessons</div>
+                )}
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <div className="font-medium">Invalid Lessons</div>
+              <div className="max-h-40 overflow-auto rounded-md border p-3 text-sm">
+                {validationResult?.invalid?.length ? (
+                  validationResult.invalid.map((item, index) => (
+                    <div key={`invalid-${index}`} className="mb-2">
+                      <div className="font-medium">{item.row?.title || `Row ${index + 1}`}</div>
+                      <div className="text-muted-foreground">{item.errors.join(", ")}</div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-muted-foreground">No invalid lessons</div>
+                )}
+              </div>
+            </div>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setValidationResult(null)}>Close</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmImport} disabled={isConfirming || !validationResult?.valid?.length}>
+              {isConfirming ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Confirm Import
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
