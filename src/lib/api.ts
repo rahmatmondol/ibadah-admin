@@ -294,6 +294,21 @@ export const ywtlService = {
         apiService.delete<any>(`ywtl/comments/${commentId}`),
 }
 
+export const masjidService = {
+    getAll: (page: number = 1, limit: number = 20, status?: string, search?: string) => {
+        const params: any = { page, limit }
+        if (status && status !== 'ALL') params.status = status
+        if (search) params.search = search
+        return apiService.get<any>('masjids/admin/list', params)
+    },
+
+    approve: (id: string) =>
+        apiService.put<any>(`masjids/${id}/approve`, {}),
+
+    getById: (id: string) =>
+        apiService.get<any>(`masjids/${id}`)
+}
+
 export const userService = {
     getAll: (page: number = 1, limit: number = 20, accountType?: string, search?: string) => {
         const params: any = { page, limit }
