@@ -285,7 +285,21 @@ export function AmolForm({ initialData, onSubmit, isLoading }: AmolFormProps) {
                   )}
                 />
 
-
+                {watchedAmolType === 'dhikr' && (
+                  <FormField
+                    control={form.control}
+                    name="targetCount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Target Count</FormLabel>
+                        <FormControl>
+                          <Input type="number" {...field} value={field.value as number} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
               </div>
             </Card>
 
@@ -413,6 +427,7 @@ export function AmolForm({ initialData, onSubmit, isLoading }: AmolFormProps) {
                           <SelectItem value="daily_reset">Daily Reset</SelectItem>
                           <SelectItem value="weekly_reset">Weekly Reset</SelectItem>
                           <SelectItem value="monthly_reset">Monthly Reset</SelectItem>
+                          <SelectItem value="yearly_reset">Yearly Reset</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
